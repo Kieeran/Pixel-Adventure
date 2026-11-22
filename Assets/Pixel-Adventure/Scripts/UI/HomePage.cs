@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ public enum HomePageScreen { Main, Skins, Levels, Settings }
 public class HomePage : MonoBehaviour
 {
     [SerializeField] Transform mainScreen;
-    [SerializeField] Transform skinsScreen;
+    [SerializeField] SkinsScreen skinsScreen;
     [SerializeField] Transform levelsScreen;
     [SerializeField] Transform settingsScreen;
     [Space(10)]
@@ -22,6 +23,12 @@ public class HomePage : MonoBehaviour
     [SerializeField] Transform homePlayer;
     [Space(10)]
     [SerializeField] Button playButton;
+    [Space(10)]
+    [SerializeField] Transform pinkManHomePlayer;
+    [SerializeField] Transform ninjaFrogHomePlayer;
+    [SerializeField] Transform maskDudeHomePlayer;
+    [SerializeField] Transform virtualGuyHomePlayer;
+    Dictionary<CharacterSkin, Transform> TransformBySkin;
 
     void Awake()
     {
@@ -37,6 +44,16 @@ public class HomePage : MonoBehaviour
         {
             EventChannel.Instance.OnStartGameplay?.Invoke();
         });
+
+        TransformBySkin = new()
+        {
+            [CharacterSkin.PinkMan] = pinkManHomePlayer,
+            [CharacterSkin.NinjaFrog] = ninjaFrogHomePlayer,
+            [CharacterSkin.MaskDude] = maskDudeHomePlayer,
+            [CharacterSkin.VirtualGuy] = virtualGuyHomePlayer
+        };
+
+        NavigatetoScreen(HomePageScreen.Main);
     }
 
     public IEnumerator Init()
@@ -52,5 +69,13 @@ public class HomePage : MonoBehaviour
         settingsScreen.gameObject.SetActive(s == HomePageScreen.Settings);
 
         homePlayer.gameObject.SetActive(s == HomePageScreen.Main);
+
+        if (s == HomePageScreen.Main)
+        {
+            foreach (var pair in TransformBySkin)
+            {
+                pair.Value.gameObject.SetActive(skinsScreen.currentSkinId == pair.Key);
+            }
+        }
     }
 }

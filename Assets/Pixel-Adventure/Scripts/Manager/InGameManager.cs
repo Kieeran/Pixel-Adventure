@@ -32,6 +32,7 @@ public class InGameManager : MonoBehaviour
 
     [Space(10)]
     [SerializeField] FanGroupSequencer fanGroupSequencer;
+    [SerializeField] CharacterSkinDatabase characterSkinDatabase;
 
     [Space(10)]
     public GameData gameData;
@@ -43,6 +44,13 @@ public class InGameManager : MonoBehaviour
     {
         gameData.currentLevel = i;
     }
+
+    private CharacterSkin currentCharacterSkinId;
+    public AnimatorOverrideController GetCurrentCharacterSkin()
+    {
+        return characterSkinDatabase.AnimatorsBySkin[currentCharacterSkinId];
+    }
+    public void SetCurrentCharacterSkinId(CharacterSkin currentCharacterSkinId) { this.currentCharacterSkinId = currentCharacterSkinId; }
 
     private void Awake()
     {

@@ -36,6 +36,8 @@ public class PlayerController : MonoBehaviour
         playerCollision.playerController = this;
         playerAnimation.playerController = this;
 
+        playerAnimation.animator.runtimeAnimatorController = InGameManager.Instance.GetCurrentCharacterSkin();
+
         InitFSM();
     }
 

@@ -16,7 +16,6 @@ public class PlayerAnimation : MonoBehaviour
 
     void OnValidate()
     {
-        animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
