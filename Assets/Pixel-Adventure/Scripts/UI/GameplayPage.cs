@@ -13,13 +13,17 @@ public class GameplayPage : MonoBehaviour
     [SerializeField] MobileHoldButton moveLeftButton;
     [SerializeField] MobileHoldButton moveRightButton;
     [SerializeField] Button jumpButton;
-
-    [SerializeField] Transform deadPopup;
-    [SerializeField] Button retryButton;
-    [SerializeField] Button homeButton;
-    [SerializeField] Transform keyHint;
+    [Space(10)]
+    [SerializeField] Transform gameOverPopup;
+    [SerializeField] Transform levelCompletePopup;
 
     public event Action OnJumpButtonPressed;
+
+    void Start()
+    {
+        gameOverPopup.gameObject.SetActive(false);
+        levelCompletePopup.gameObject.SetActive(false);
+    }
 
     public IEnumerator Init()
     {
@@ -79,16 +83,6 @@ public class GameplayPage : MonoBehaviour
             EventChannel.Instance.OnChangeLevel?.Invoke();
         });
 
-        retryButton.onClick.AddListener(() =>
-        {
-            EventChannel.Instance.OnChangeLevel?.Invoke();
-        });
-
-        homeButton.onClick.AddListener(() =>
-        {
-            EventChannel.Instance.OnBackHome?.Invoke();
-        });
-
         switch (PlatformUtil.Current)
         {
             case PlatformType.Web:     /* WebGL trên máy tính */
@@ -113,23 +107,18 @@ public class GameplayPage : MonoBehaviour
 
         EventChannel.Instance.OnPlayerDisabled += () =>
         {
-            deadPopup.gameObject.SetActive(true);
+            gameOverPopup.gameObject.SetActive(true);
         };
         EventChannel.Instance.OnChangeLevel += () =>
         {
-            deadPopup.gameObject.SetActive(false);
+            gameOverPopup.gameObject.SetActive(false);
         };
         EventChannel.Instance.OnBackHome += () =>
         {
-            deadPopup.gameObject.SetActive(false);
+            gameOverPopup.gameObject.SetActive(false);
         };
 
-        deadPopup.gameObject.SetActive(false);
-
-        if (PlatformUtil.Current == PlatformType.Mobile)
-        {
-            keyHint.gameObject.SetActive(false);
-        }
+        gameOverPopup.gameObject.SetActive(false);
 
         yield break;
     }
