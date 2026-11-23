@@ -13,4 +13,6 @@ public class PlacedObject : MonoBehaviour
         gameObject.SetActive(true);
         OnSpawn();
     }
+
+    public bool IsActive() { return gameObject.activeSelf; }
 }

@@ -23,10 +23,17 @@ public class PlayerInput : MonoBehaviour
 
     void Awake()
     {
-        InputManager.Instance.OnJump += () =>
-        {
-            playerController.OnJump?.Invoke();
-        };
+        InputManager.Instance.OnJump += OnJump;
+    }
+
+    void OnDestroy()
+    {
+        InputManager.Instance.OnJump -= OnJump;
+    }
+
+    void OnJump()
+    {
+        playerController.OnJump?.Invoke();
     }
 
     void Update()

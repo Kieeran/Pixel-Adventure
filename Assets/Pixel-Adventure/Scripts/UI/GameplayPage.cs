@@ -109,16 +109,24 @@ public class GameplayPage : MonoBehaviour
         {
             gameOverPopup.gameObject.SetActive(true);
         };
+        EventChannel.Instance.OnLevelComplete += () =>
+        {
+            levelCompletePopup.gameObject.SetActive(true);
+        };
+
         EventChannel.Instance.OnChangeLevel += () =>
         {
             gameOverPopup.gameObject.SetActive(false);
+            levelCompletePopup.gameObject.SetActive(false);
         };
         EventChannel.Instance.OnBackHome += () =>
         {
             gameOverPopup.gameObject.SetActive(false);
+            levelCompletePopup.gameObject.SetActive(false);
         };
 
         gameOverPopup.gameObject.SetActive(false);
+        levelCompletePopup.gameObject.SetActive(false);
 
         yield break;
     }

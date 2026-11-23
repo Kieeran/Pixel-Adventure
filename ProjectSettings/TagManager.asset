@@ -10,7 +10,6 @@ TagManager:
   - Box
   - Trap
   - Terrain
-  - PlacedObjectsHolder
   - Character
   - Block
   - OneWayPlatform
