@@ -61,6 +61,40 @@ MonoBehaviour:
       m_Action: Reset Level
       m_Flags: 0
     m_Flags: 0
+  continueAction:
+    m_Name: Continue
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 599ad7f0-3061-4215-a863-283847ef3c95
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: cbc6f3d9-6372-4ae8-a2d1-1a35497fa7a1
+      m_Path: <Keyboard>/enter
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Continue
+      m_Flags: 0
+    m_Flags: 0
+  exitPopupAction:
+    m_Name: Exit Popup
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 4ad28a75-d0f2-451a-9c63-6749e5f33e46
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: e65263e6-d87b-4697-bf2d-3de4479b0c0e
+      m_Path: <Keyboard>/escape
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Exit Popup
+      m_Flags: 0
+    m_Flags: 0
   moveAction:
     m_Name: Move
     m_Type: 0

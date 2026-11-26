@@ -133,4 +133,27 @@ public class LevelManager : MonoBehaviour
             CurrentLevelLoaded?.Invoke();
         });
     }
+
+    public void GoToNextLevel()
+    {
+        int currentLevel = InGameManager.Instance.GetCurrentLevel() + 1;
+        if (currentLevel >= preFabLevels.Count) return;
+
+        InGameManager.Instance.SetCurrentLevel(currentLevel);
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public void GoToPreviousLevel()
+    {
+        int currentLevel = InGameManager.Instance.GetCurrentLevel() - 1;
+        if (currentLevel < 0) return;
+
+        InGameManager.Instance.SetCurrentLevel(currentLevel);
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public void RestartLevel()
+    {
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
 }

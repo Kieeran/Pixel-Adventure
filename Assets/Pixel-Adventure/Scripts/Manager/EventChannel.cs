@@ -22,4 +22,6 @@ public class EventChannel : MonoBehaviour
     public Action OnStartGameplay;
     public Action OnBackHome;
     public Action OnLevelComplete;
+    public Action OnContinue;
+    public Action OnExitPopup;
 }

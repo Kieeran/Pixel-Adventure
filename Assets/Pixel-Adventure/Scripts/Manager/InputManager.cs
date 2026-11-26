@@ -8,6 +8,8 @@ public class InputManager : MonoBehaviour
     public static InputManager Instance { get; private set; }
 
     public InputAction resetLevelAction;
+    public InputAction continueAction;
+    public InputAction exitPopupAction;
     public InputAction moveAction;
     public InputAction jumpAction;
     public event Action OnJump;
@@ -34,6 +36,8 @@ public class InputManager : MonoBehaviour
         jumpAction.Enable();
 
         resetLevelAction.Enable();
+        continueAction.Enable();
+        exitPopupAction.Enable();
     }
 
     public void OnDisable()
@@ -42,6 +46,8 @@ public class InputManager : MonoBehaviour
         jumpAction.Disable();
 
         resetLevelAction.Disable();
+        continueAction.Disable();
+        exitPopupAction.Disable();
     }
 
     public IEnumerator Init()
@@ -63,6 +69,14 @@ public class InputManager : MonoBehaviour
             resetLevelAction.started += ctx =>
             {
                 EventChannel.Instance.OnChangeLevel?.Invoke();
+            };
+            continueAction.started += ctx =>
+            {
+                EventChannel.Instance.OnContinue?.Invoke();
+            };
+            exitPopupAction.started += ctx =>
+            {
+                EventChannel.Instance.OnExitPopup?.Invoke();
             };
         }
 

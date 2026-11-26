@@ -6,16 +6,15 @@ using UnityEngine.UI;
 public class GameplayPage : MonoBehaviour
 {
     [SerializeField] Transition transition;
-    [SerializeField] Button previousLevelButton;
-    [SerializeField] Button reloadLevelButton;
-    [SerializeField] Button nextLevelButton;
     [Space(10)]
     [SerializeField] MobileHoldButton moveLeftButton;
     [SerializeField] MobileHoldButton moveRightButton;
     [SerializeField] Button jumpButton;
+    [SerializeField] Button settingsButton;
     [Space(10)]
     [SerializeField] Transform gameOverPopup;
     [SerializeField] Transform levelCompletePopup;
+    [SerializeField] Transform settingsPopup;
 
     public event Action OnJumpButtonPressed;
 
@@ -23,66 +22,11 @@ public class GameplayPage : MonoBehaviour
     {
         gameOverPopup.gameObject.SetActive(false);
         levelCompletePopup.gameObject.SetActive(false);
+        levelCompletePopup.gameObject.SetActive(settingsPopup);
     }
 
     public IEnumerator Init()
     {
-        // Tắt mở hai nút Previous hoặc Next tùy vào level hiện tại lúc mới vào game
-        int currentLevel = InGameManager.Instance.GetCurrentLevel();
-        if (currentLevel <= 0)
-        {
-            previousLevelButton.image.enabled = false;
-            nextLevelButton.image.enabled = true;
-        }
-        if (currentLevel >= LevelManager.Instance.preFabLevels.Count - 1)
-        {
-            previousLevelButton.image.enabled = true;
-            nextLevelButton.image.enabled = false;
-        }
-
-        previousLevelButton.onClick.AddListener(() =>
-        {
-            int currentLevel = InGameManager.Instance.GetCurrentLevel() - 1;
-            if (currentLevel < 0) return;
-
-            InGameManager.Instance.SetCurrentLevel(currentLevel);
-
-            if (currentLevel == 0)
-            {
-                previousLevelButton.image.enabled = false;
-            }
-            else
-            {
-                nextLevelButton.image.enabled = true;
-            }
-
-            EventChannel.Instance.OnChangeLevel?.Invoke();
-        });
-
-        nextLevelButton.onClick.AddListener(() =>
-        {
-            int currentLevel = InGameManager.Instance.GetCurrentLevel() + 1;
-            if (currentLevel >= LevelManager.Instance.preFabLevels.Count) return;
-
-            InGameManager.Instance.SetCurrentLevel(currentLevel);
-
-            if (currentLevel == LevelManager.Instance.preFabLevels.Count - 1)
-            {
-                nextLevelButton.image.enabled = false;
-            }
-            else
-            {
-                previousLevelButton.image.enabled = true;
-            }
-
-            EventChannel.Instance.OnChangeLevel?.Invoke();
-        });
-
-        reloadLevelButton.onClick.AddListener(() =>
-        {
-            EventChannel.Instance.OnChangeLevel?.Invoke();
-        });
-
         switch (PlatformUtil.Current)
         {
             case PlatformType.Web:     /* WebGL trên máy tính */
@@ -103,6 +47,11 @@ public class GameplayPage : MonoBehaviour
             OnJumpButtonPressed?.Invoke();
         });
 
+        settingsButton.onClick.AddListener(() =>
+        {
+            settingsPopup.gameObject.SetActive(true);
+        });
+
         transition.Init();
 
         EventChannel.Instance.OnPlayerDisabled += () =>
@@ -118,15 +67,18 @@ public class GameplayPage : MonoBehaviour
         {
             gameOverPopup.gameObject.SetActive(false);
             levelCompletePopup.gameObject.SetActive(false);
+            settingsPopup.gameObject.SetActive(false);
         };
         EventChannel.Instance.OnBackHome += () =>
         {
             gameOverPopup.gameObject.SetActive(false);
             levelCompletePopup.gameObject.SetActive(false);
+            settingsPopup.gameObject.SetActive(false);
         };
 
         gameOverPopup.gameObject.SetActive(false);
         levelCompletePopup.gameObject.SetActive(false);
+        settingsPopup.gameObject.SetActive(false);
 
         yield break;
     }
