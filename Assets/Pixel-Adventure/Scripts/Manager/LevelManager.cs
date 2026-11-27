@@ -24,6 +24,8 @@ public class LevelManager : MonoBehaviour
         LoadLevel();
     }
 
+    public int GetTotalLevelsAmount() { return levels.Values.Count; }
+
     public static LevelManager Instance { get; private set; }
 
     private void Awake()
@@ -111,7 +113,6 @@ public class LevelManager : MonoBehaviour
         Destroy(player.gameObject);
         currentLevel.Unload();
         Destroy(currentLevel.gameObject);
-        InGameManager.Instance.StoreCurrentLevel(currentLevelID);
     }
 
     void LoadLevel()
@@ -122,7 +123,7 @@ public class LevelManager : MonoBehaviour
             Destroy(currentLevel.gameObject);
         }
 
-        currentLevelID = InGameManager.Instance.GetCurrentLevel();
+        currentLevelID = InGameManager.Instance.currentLevelId;
         currentLevel = Instantiate(levels[currentLevelID]);
 
         player.Reset();
@@ -136,24 +137,37 @@ public class LevelManager : MonoBehaviour
 
     public void GoToNextLevel()
     {
-        int currentLevel = InGameManager.Instance.GetCurrentLevel() + 1;
-        if (currentLevel >= preFabLevels.Count) return;
+        int currentLevelId = InGameManager.Instance.currentLevelId + 1;
+        if (currentLevelId >= preFabLevels.Count) return;
 
-        InGameManager.Instance.SetCurrentLevel(currentLevel);
+        InGameManager.Instance.currentLevelId = currentLevelId;
         EventChannel.Instance.OnChangeLevel?.Invoke();
     }
 
     public void GoToPreviousLevel()
     {
-        int currentLevel = InGameManager.Instance.GetCurrentLevel() - 1;
-        if (currentLevel < 0) return;
+        int currentLevelId = InGameManager.Instance.currentLevelId - 1;
+        if (currentLevelId < 0) return;
 
-        InGameManager.Instance.SetCurrentLevel(currentLevel);
+        InGameManager.Instance.currentLevelId = currentLevelId;
         EventChannel.Instance.OnChangeLevel?.Invoke();
     }
 
     public void RestartLevel()
     {
         EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public List<Level> GetLevelInRange(int from, int to)
+    {
+        List<Level> result = new();
+
+        for (int i = from; i <= to; i++)
+        {
+            if (!levels.ContainsKey(i)) break;
+            result.Add(levels[i]);
+        }
+
+        return result;
     }
 }

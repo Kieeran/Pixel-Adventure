@@ -9,7 +9,7 @@ public class HomePage : MonoBehaviour
 {
     [SerializeField] Transform mainScreen;
     [SerializeField] SkinsScreen skinsScreen;
-    [SerializeField] Transform levelsScreen;
+    [SerializeField] LevelsScreen levelsScreen;
     [SerializeField] Transform settingsScreen;
     [Space(10)]
     [SerializeField] Button levelsButton;
@@ -42,6 +42,7 @@ public class HomePage : MonoBehaviour
 
         playButton.onClick.AddListener(() =>
         {
+            InGameManager.Instance.currentLevelId = InGameManager.Instance.furthestLevelId;
             EventChannel.Instance.OnStartGameplay?.Invoke();
         });
 
@@ -53,6 +54,11 @@ public class HomePage : MonoBehaviour
             [CharacterSkin.VirtualGuy] = virtualGuyHomePlayer
         };
 
+        NavigatetoScreen(HomePageScreen.Main);
+    }
+
+    void OnEnable()
+    {
         NavigatetoScreen(HomePageScreen.Main);
     }
 

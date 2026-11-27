@@ -18,4 +18,5 @@ public class LevelData : ScriptableObject
     public int levelID;
     public List<PlacedObjectData> placedObjectDatas;
     public Vector3 playerStartPosition;
+    public bool isUnlocked = false;
 }

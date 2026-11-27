@@ -83,3 +83,4 @@ MonoBehaviour:
     rotation: 0
     customData: {fileID: 0}
   playerStartPosition: {x: 12, y: 4.2, z: 0}
+  isUnlocked: 0

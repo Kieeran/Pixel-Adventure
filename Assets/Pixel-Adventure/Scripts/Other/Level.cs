@@ -67,6 +67,11 @@ public class Level : MonoBehaviour
 
     void OnLevelComplete()
     {
+        if (!levelData.isUnlocked)
+        {
+            levelData.isUnlocked = true;
+            InGameManager.Instance.furthestLevelId = levelData.levelID + 1;
+        }
         EventChannel.Instance.OnLevelComplete?.Invoke();
     }
 }

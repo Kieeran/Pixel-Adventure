@@ -37,13 +37,8 @@ public class InGameManager : MonoBehaviour
     [Space(10)]
     public GameData gameData;
 
-    private int currentLevel;
-    public int GetCurrentLevel() { return currentLevel; }
-    public void SetCurrentLevel(int i) { currentLevel = i; }
-    public void StoreCurrentLevel(int i)
-    {
-        gameData.currentLevel = i;
-    }
+    public int furthestLevelId;
+    public int currentLevelId;
 
     private CharacterSkin currentCharacterSkinId;
     public AnimatorOverrideController GetCurrentCharacterSkin()
@@ -66,7 +61,8 @@ public class InGameManager : MonoBehaviour
 
     IEnumerator Init()
     {
-        currentLevel = gameData.currentLevel;
+        currentLevelId = gameData.currentLevelId;
+        furthestLevelId = gameData.furthestLevelId;
 
         SetCameraProperties();
 
