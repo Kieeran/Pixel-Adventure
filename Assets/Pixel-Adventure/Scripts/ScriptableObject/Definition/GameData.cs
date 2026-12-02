@@ -4,5 +4,6 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "GameData", menuName = "Scriptable Objects/GameData")]
 public class GameData : ScriptableObject
 {
-    public int currentLevel;
+    public int currentLevelId;
+    public int furthestLevelId;
 }

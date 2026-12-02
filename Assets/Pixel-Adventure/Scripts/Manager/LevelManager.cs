@@ -24,6 +24,8 @@ public class LevelManager : MonoBehaviour
         LoadLevel();
     }
 
+    public int GetTotalLevelsAmount() { return levels.Values.Count; }
+
     public static LevelManager Instance { get; private set; }
 
     private void Awake()
@@ -34,6 +36,8 @@ public class LevelManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        Init();
     }
 
     public IEnumerator SetupLevels()
@@ -90,14 +94,25 @@ public class LevelManager : MonoBehaviour
         });
     }
 
-    public IEnumerator Init()
+    void Init()
+    {
+        EventChannel.Instance.OnStartGameplay += StartGameplay;
+        EventChannel.Instance.OnBackHome += ExitGameplay;
+    }
+
+    void StartGameplay()
     {
         Debug.Log("Start to load level");
         player = Instantiate(_prefabCharacter);
 
         LoadLevel();
+    }
 
-        yield break;
+    void ExitGameplay()
+    {
+        Destroy(player.gameObject);
+        currentLevel.Unload();
+        Destroy(currentLevel.gameObject);
     }
 
     void LoadLevel()
@@ -108,7 +123,7 @@ public class LevelManager : MonoBehaviour
             Destroy(currentLevel.gameObject);
         }
 
-        currentLevelID = InGameManager.Instance.GetCurrentLevel();
+        currentLevelID = InGameManager.Instance.currentLevelId;
         currentLevel = Instantiate(levels[currentLevelID]);
 
         player.Reset();
@@ -118,5 +133,41 @@ public class LevelManager : MonoBehaviour
         {
             CurrentLevelLoaded?.Invoke();
         });
+    }
+
+    public void GoToNextLevel()
+    {
+        int currentLevelId = InGameManager.Instance.currentLevelId + 1;
+        if (currentLevelId >= preFabLevels.Count) return;
+
+        InGameManager.Instance.currentLevelId = currentLevelId;
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public void GoToPreviousLevel()
+    {
+        int currentLevelId = InGameManager.Instance.currentLevelId - 1;
+        if (currentLevelId < 0) return;
+
+        InGameManager.Instance.currentLevelId = currentLevelId;
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public void RestartLevel()
+    {
+        EventChannel.Instance.OnChangeLevel?.Invoke();
+    }
+
+    public List<Level> GetLevelInRange(int from, int to)
+    {
+        List<Level> result = new();
+
+        for (int i = from; i <= to; i++)
+        {
+            if (!levels.ContainsKey(i)) break;
+            result.Add(levels[i]);
+        }
+
+        return result;
     }
 }
