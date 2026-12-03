@@ -13,4 +13,5 @@ public class EventChannel : MonoBehaviour
     public Action OnLevelComplete;
     public Action OnContinue;
     public Action OnExitPopup;
+    public Action OnProgressChanged;
 }

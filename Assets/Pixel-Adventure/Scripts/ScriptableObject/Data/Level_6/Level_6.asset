@@ -84,3 +84,4 @@ MonoBehaviour:
     customData: {fileID: 0}
   playerStartPosition: {x: 11.5, y: -5.8, z: 0}
   isUnlocked: 1
+  totalRewards: 14

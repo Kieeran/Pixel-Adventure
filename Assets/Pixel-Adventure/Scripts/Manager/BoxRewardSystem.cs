@@ -49,6 +49,7 @@ public class BoxRewardSystem : MonoBehaviour
                 {
                     LevelManager.Instance.currentLevel.AddPlacedObject(obj);
 
+                    fruit.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                     fruit.ApplyGravity();
                     fruit.transform.position = box.transform.position + Vector3.up * 0.5f;
                     Launch(fruit.rb);

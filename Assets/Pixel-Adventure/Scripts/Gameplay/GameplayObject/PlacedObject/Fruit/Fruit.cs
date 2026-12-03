@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using UnityEngine;
 
 public class Fruit : PlacedObject
@@ -18,6 +16,7 @@ public class Fruit : PlacedObject
         StartCoroutine(HelperFunctions.WaitCurrentAnimationEnd(animator, () =>
         {
             PoolManager.Instance.Return(this);
+            InGameManager.Instance.eventChannel.OnProgressChanged?.Invoke();
         }));
     }
 
@@ -47,6 +46,11 @@ public class Fruit : PlacedObject
 
     public override void OnDespawn()
     {
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
+    }
 
+    public override int GetRewardPoints()
+    {
+        return 1;
     }
 }

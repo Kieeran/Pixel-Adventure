@@ -85,4 +85,14 @@ public class Box : PlacedObject
         breaks.OnAllBreaksDisappear -= OnAllBreaksDisappear;
         boxCollision.OnCharacterCollided -= OnCharacterCollided;
     }
+
+    public override int GetRewardPoints()
+    {
+        int rewardPoints = 0;
+
+        if (boxRewardDataWhenHit != null) rewardPoints += boxRewardDataWhenHit.amount * (Hp - 1);
+        if (boxRewardDataWhenBroken != null) rewardPoints += boxRewardDataWhenBroken.amount;
+
+        return rewardPoints;
+    }
 }

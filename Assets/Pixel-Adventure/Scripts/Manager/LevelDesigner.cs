@@ -20,7 +20,9 @@ public class LevelDesigner : MonoBehaviour
         level.levelData.placedObjectDatas.Clear();
 
         level.transform.position = Vector2.zero;
-        foreach (Transform tf in level.placedObjectsHolder.transform)
+
+        int totalRewards = 0;
+        foreach (Transform tf in level.placedObjectsHolder)
         {
             GameObject prefab = PrefabUtility.GetCorrespondingObjectFromSource(tf.gameObject);
 
@@ -35,6 +37,8 @@ public class LevelDesigner : MonoBehaviour
                         data.CaptureFrom(placedObject);                     // Lấy các data dạng trích xuất từ các component của obj (nếu có)
                         EditorUtility.SetDirty(data);
                     }
+
+                    totalRewards += placedObject.GetRewardPoints();
                 }
                 level.levelData.placedObjectDatas.Add(new PlacedObjectData
                 {
@@ -49,6 +53,7 @@ public class LevelDesigner : MonoBehaviour
                 Debug.Log("Không thể lấy được addressableKey từ prefab");
             }
         }
+        level.levelData.totalRewards = totalRewards;
 
         EditorUtility.SetDirty(level.levelData);
         AssetDatabase.SaveAssets();
@@ -65,16 +70,16 @@ public class LevelDesigner : MonoBehaviour
         }
 
         // Clear object cũ trước khi đặt object mới load từ SO lên
-        for (int i = level.placedObjectsHolder.transform.childCount - 1; i >= 0; i--)
+        for (int i = level.placedObjectsHolder.childCount - 1; i >= 0; i--)
         {
-            AddressableHandler.DespawnInEditorImmediate(level.placedObjectsHolder.transform.GetChild(i).gameObject);
+            AddressableHandler.DespawnInEditorImmediate(level.placedObjectsHolder.GetChild(i).gameObject);
         }
 
         level.transform.position = Vector2.zero;
         foreach (PlacedObjectData data in level.levelData.placedObjectDatas)
         {
             GameObject obj = AddressableHandler.SpawnInEditorImmediate(data.addressableKey);
-            obj.transform.parent = level.placedObjectsHolder.transform;
+            obj.transform.parent = level.placedObjectsHolder;
             obj.transform.position = data.position;
             obj.transform.eulerAngles = new Vector3(
                 obj.transform.rotation.eulerAngles.x,

@@ -5,28 +5,37 @@ using UnityEngine;
 public class Level : MonoBehaviour
 {
     public LevelData levelData;
-    public PlacedObjectsHolder placedObjectsHolder;
+    public Transform placedObjectsHolder;
 
     List<PlacedObject> placedObjects = new();
-    List<PlacedObject> requiredCollectibles = new();
+    int collectedRewards = 0;
+
+    void Start()
+    {
+        InGameManager.Instance.eventChannel.OnProgressChanged += OnProgressChanged;
+    }
+
+    void OnDestroy()
+    {
+        InGameManager.Instance.eventChannel.OnProgressChanged -= OnProgressChanged;
+    }
+
+    void OnProgressChanged()
+    {
+        collectedRewards++;
+        if (collectedRewards >= levelData.totalRewards)
+        {
+            Invoke(nameof(LevelComplete), 1f);
+        }
+    }
 
     public void AddPlacedObject(PlacedObject placedObject)
     {
         if (placedObject != null)
         {
             placedObjects.Add(placedObject);
-            placedObject.transform.SetParent(placedObjectsHolder.transform);
-
-            if (placedObject is Fruit)
-            {
-                requiredCollectibles.Add(placedObject);
-            }
+            placedObject.transform.SetParent(placedObjectsHolder);
         }
-    }
-
-    void OnValidate()
-    {
-        placedObjectsHolder = GetComponentInChildren<PlacedObjectsHolder>();
     }
 
     public void Load(Action onComplete)
@@ -34,7 +43,6 @@ public class Level : MonoBehaviour
         PoolManager.Instance.Spawn(levelData.placedObjectDatas, () =>
         {
             onComplete?.Invoke();
-            placedObjectsHolder.isLevelLoaded = true;
         });
     }
 
@@ -42,30 +50,9 @@ public class Level : MonoBehaviour
     {
         PoolManager.Instance.Despawn(placedObjects);
         placedObjects.Clear();
-        requiredCollectibles.Clear();
     }
 
-    void OnEnable()
-    {
-        placedObjectsHolder.OnHolderChanged += OnHolderChanged;
-    }
-
-    void OnDisable()
-    {
-        placedObjectsHolder.OnHolderChanged -= OnHolderChanged;
-    }
-
-    void OnHolderChanged()
-    {
-        foreach (var o in requiredCollectibles)
-        {
-            if (o.IsActive()) return;
-        }
-
-        Invoke(nameof(OnLevelComplete), 1f);
-    }
-
-    void OnLevelComplete()
+    void LevelComplete()
     {
         if (!levelData.isUnlocked)
         {

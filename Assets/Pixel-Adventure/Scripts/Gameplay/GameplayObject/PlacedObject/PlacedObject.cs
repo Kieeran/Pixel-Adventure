@@ -15,4 +15,5 @@ public class PlacedObject : MonoBehaviour
     }
 
     public bool IsActive() { return gameObject.activeSelf; }
+    public virtual int GetRewardPoints() { return 0; }
 }

@@ -19,4 +19,5 @@ public class LevelData : ScriptableObject
     public List<PlacedObjectData> placedObjectDatas;
     public Vector3 playerStartPosition;
     public bool isUnlocked = false;
+    public int totalRewards = 0;
 }

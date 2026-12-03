@@ -16,3 +16,4 @@ MonoBehaviour:
   placedObjectDatas: []
   playerStartPosition: {x: -10.5, y: -1.8, z: 0}
   isUnlocked: 0
+  totalRewards: 0
