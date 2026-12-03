@@ -42,7 +42,7 @@ public class Box : PlacedObject
             Hp--;
             if (Hp > 0)
             {
-                EventChannel.Instance.OnBoxHit?.Invoke(this);
+                InGameManager.Instance.eventChannel.OnBoxHit?.Invoke(this);
             }
             else if (Hp < 0)
             {
@@ -58,7 +58,7 @@ public class Box : PlacedObject
 
     void OnBoxBreak()
     {
-        EventChannel.Instance.OnBoxBroken?.Invoke(this);
+        InGameManager.Instance.eventChannel.OnBoxBroken?.Invoke(this);
 
         skin.gameObject.SetActive(false);
         physic.gameObject.SetActive(false);

@@ -9,8 +9,8 @@ public class BoxRewardSystem : MonoBehaviour
     [SerializeField] float maxForce;
     void Start()
     {
-        EventChannel.Instance.OnBoxHit += OnBoxHit;
-        EventChannel.Instance.OnBoxBroken += OnBoxBroken;
+        InGameManager.Instance.eventChannel.OnBoxHit += OnBoxHit;
+        InGameManager.Instance.eventChannel.OnBoxBroken += OnBoxBroken;
     }
 
     void OnBoxHit(Box box)

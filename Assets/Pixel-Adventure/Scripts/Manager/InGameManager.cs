@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public enum PlatformType { Web, Desktop, Mobile }
@@ -20,10 +22,21 @@ public static class PlatformUtil
     }
 }
 
+public interface IEventRegistrable
+{
+    void RegisterEvents();
+}
+
+public interface IInit
+{
+    // Prepare chỉ chuẩn bị trạng thái của chính mình.
+    // Không phát event, không gọi manager khác.
+    IEnumerator Prepare();
+}
+
 public class InGameManager : MonoBehaviour
 {
     public static InGameManager Instance { get; private set; }
-    [SerializeField] MainCanvas mainCanvas;
     [SerializeField] UIManager uIManager;
     [SerializeField] PoolManager poolManager;
     [SerializeField] LevelManager levelManager;
@@ -31,6 +44,7 @@ public class InGameManager : MonoBehaviour
     [SerializeField] Camera mainCamera;
 
     [Space(10)]
+    public EventChannel eventChannel;
     [SerializeField] FanGroupSequencer fanGroupSequencer;
     [SerializeField] CharacterSkinDatabase characterSkinDatabase;
 
@@ -65,42 +79,12 @@ public class InGameManager : MonoBehaviour
         furthestLevelId = gameData.furthestLevelId;
 
         SetCameraProperties();
+        SpawnManagers();
+        RegisterAllEvents();
 
-        while (PoolManager.Instance == null)
-        {
-            Instantiate(poolManager);
-            yield return null;
-        }
-        while (LevelManager.Instance == null)
-        {
-            Instantiate(levelManager);
-            yield return null;
-        }
-        while (UIManager.Instance == null)
-        {
-            Instantiate(uIManager);
-            yield return null;
-        }
-        while (InputManager.Instance == null)
-        {
-            Instantiate(inputManager);
-            yield return null;
-        }
+        yield return RunInit();
 
-        yield return UIManager.Instance.Init(mainCanvas);
-
-        yield return UIManager.Instance.mainCanvas.homePage.Init();
-
-        yield return PoolManager.Instance.Init();
-
-        yield return LevelManager.Instance.SetupLevels();
-
-        yield return UIManager.Instance.mainCanvas.gameplayPage.Init();
-
-        yield return InputManager.Instance.Init();
-
-        fanGroupSequencer.Init();
-
+        eventChannel.OnInitCompleted?.Invoke();
         yield break;
     }
 
@@ -119,5 +103,40 @@ public class InGameManager : MonoBehaviour
                 Screen.sleepTimeout = SleepTimeout.NeverSleep;
                 break;
         }
+    }
+
+    void SpawnManagers()
+    {
+        Instantiate(poolManager);
+        Instantiate(levelManager);
+        Instantiate(uIManager);
+        Instantiate(inputManager);
+    }
+
+    void RegisterAllEvents()
+    {
+        List<IEventRegistrable> listeners = new();
+        listeners.AddRange(FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IEventRegistrable>());
+
+        foreach (IEventRegistrable listener in listeners)
+            listener.RegisterEvents();
+    }
+
+    IEnumerator RunInit()
+    {
+        List<IInit> tasks = new();
+        tasks.AddRange(FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IInit>());
+        int remaining = tasks.Count;
+
+        foreach (IInit task in tasks)
+            StartCoroutine(RunOne(task, () => remaining--));
+
+        yield return new WaitUntil(() => remaining == 0);
+    }
+
+    IEnumerator RunOne(IInit task, System.Action onDone)
+    {
+        yield return task.Prepare();
+        onDone?.Invoke();
     }
 }

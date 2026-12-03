@@ -1,37 +1,49 @@
-using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
+
+public enum PageScreen { Loading, Home, Gameplay }
 
 public class MainCanvas : MonoBehaviour
 {
     public HomePage homePage;
     public GameplayPage gameplayPage;
+    public Transform loadingPage;
 
     [SerializeField] BackgroundScroll backgroundScroll;
 
-    List<Sprite> backGroundSprites;
-
-    void Awake()
+    void Start()
     {
-        homePage.gameObject.SetActive(true);
-        gameplayPage.gameObject.SetActive(false);
-
-        EventChannel.Instance.OnStartGameplay += () =>
+        InGameManager.Instance.eventChannel.OnStartGameplay += () =>
         {
-            homePage.gameObject.SetActive(false);
-            gameplayPage.gameObject.SetActive(true);
+            NavigatetoScreen(PageScreen.Gameplay);
         };
 
-        EventChannel.Instance.OnBackHome += () =>
+        InGameManager.Instance.eventChannel.OnBackHome += () =>
         {
-            homePage.gameObject.SetActive(true);
-            gameplayPage.gameObject.SetActive(false);
+            NavigatetoScreen(PageScreen.Home);
         };
+
+        InGameManager.Instance.eventChannel.OnInitCompleted += () =>
+        {
+            StartCoroutine(WaitOneSec());
+        };
+
+        NavigatetoScreen(PageScreen.Loading);
     }
 
-    public void Init()
+    void NavigatetoScreen(PageScreen s)
     {
-        backGroundSprites = UIManager.Instance.backGroundSprites;
-        int randomIndex = Random.Range(0, backGroundSprites.Count - 1);
-        backgroundScroll.SetBackgroundSprite(backGroundSprites[randomIndex]);
+        homePage.gameObject.SetActive(s == PageScreen.Home);
+        gameplayPage.gameObject.SetActive(s == PageScreen.Gameplay);
+        loadingPage.gameObject.SetActive(s == PageScreen.Loading);
+    }
+
+    // Chổ này làm tạm cái hiệu ứng loading page, về sau thêm UI và hiệu ứng loading
+    private static readonly WaitForSeconds _waitForSeconds1 = new(1);
+    IEnumerator WaitOneSec()
+    {
+        yield return _waitForSeconds1;
+
+        NavigatetoScreen(PageScreen.Home);
     }
 }

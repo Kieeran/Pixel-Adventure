@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +31,17 @@ public class HomePage : MonoBehaviour
 
     void Awake()
     {
+        TransformBySkin = new()
+        {
+            [CharacterSkin.PinkMan] = pinkManHomePlayer,
+            [CharacterSkin.NinjaFrog] = ninjaFrogHomePlayer,
+            [CharacterSkin.MaskDude] = maskDudeHomePlayer,
+            [CharacterSkin.VirtualGuy] = virtualGuyHomePlayer
+        };
+    }
+
+    void Start()
+    {
         levelsButton.onClick.AddListener(() => NavigatetoScreen(HomePageScreen.Levels));
         skinsButton.onClick.AddListener(() => NavigatetoScreen(HomePageScreen.Skins));
         settingsButton.onClick.AddListener(() => NavigatetoScreen(HomePageScreen.Settings));
@@ -43,28 +53,15 @@ public class HomePage : MonoBehaviour
         playButton.onClick.AddListener(() =>
         {
             InGameManager.Instance.currentLevelId = InGameManager.Instance.furthestLevelId;
-            EventChannel.Instance.OnStartGameplay?.Invoke();
+            InGameManager.Instance.eventChannel.OnStartGameplay?.Invoke();
         });
 
-        TransformBySkin = new()
-        {
-            [CharacterSkin.PinkMan] = pinkManHomePlayer,
-            [CharacterSkin.NinjaFrog] = ninjaFrogHomePlayer,
-            [CharacterSkin.MaskDude] = maskDudeHomePlayer,
-            [CharacterSkin.VirtualGuy] = virtualGuyHomePlayer
-        };
-
-        NavigatetoScreen(HomePageScreen.Main);
+        gameObject.SetActive(false);
     }
 
     void OnEnable()
     {
         NavigatetoScreen(HomePageScreen.Main);
-    }
-
-    public IEnumerator Init()
-    {
-        yield break;
     }
 
     void NavigatetoScreen(HomePageScreen s)

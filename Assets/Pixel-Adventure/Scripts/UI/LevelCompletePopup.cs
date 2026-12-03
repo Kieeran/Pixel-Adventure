@@ -14,7 +14,7 @@ public class LevelCompletePopup : MonoBehaviour
         {
             case PlatformType.Web:
             case PlatformType.Desktop:
-                EventChannel.Instance.OnContinue += () =>
+                InGameManager.Instance.eventChannel.OnContinue += () =>
                 {
                     LevelManager.Instance.GoToNextLevel();
                 };
@@ -36,7 +36,7 @@ public class LevelCompletePopup : MonoBehaviour
 
         homeButton.onClick.AddListener(() =>
         {
-            EventChannel.Instance.OnBackHome?.Invoke();
+            InGameManager.Instance.eventChannel.OnBackHome?.Invoke();
         });
 
         if (PlatformUtil.Current == PlatformType.Mobile)

@@ -18,7 +18,7 @@ public class Transition : MonoBehaviour
 
     public void Init()
     {
-        EventChannel.Instance.OnChangeLevel += () =>
+        InGameManager.Instance.eventChannel.OnChangeLevel += () =>
         {
             currentSpeed = speed;
         };

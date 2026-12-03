@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,13 +19,6 @@ public class GameplayPage : MonoBehaviour
 
     void Start()
     {
-        gameOverPopup.gameObject.SetActive(false);
-        levelCompletePopup.gameObject.SetActive(false);
-        levelCompletePopup.gameObject.SetActive(settingsPopup);
-    }
-
-    public IEnumerator Init()
-    {
         switch (PlatformUtil.Current)
         {
             case PlatformType.Web:     /* WebGL trên máy tính */
@@ -42,6 +34,10 @@ public class GameplayPage : MonoBehaviour
                 break;
         }
 
+        gameOverPopup.gameObject.SetActive(false);
+        levelCompletePopup.gameObject.SetActive(false);
+        settingsPopup.gameObject.SetActive(false);
+
         jumpButton.onClick.AddListener(() =>
         {
             OnJumpButtonPressed?.Invoke();
@@ -54,22 +50,22 @@ public class GameplayPage : MonoBehaviour
 
         transition.Init();
 
-        EventChannel.Instance.OnPlayerDisabled += () =>
+        InGameManager.Instance.eventChannel.OnPlayerDisabled += () =>
         {
             gameOverPopup.gameObject.SetActive(true);
         };
-        EventChannel.Instance.OnLevelComplete += () =>
+        InGameManager.Instance.eventChannel.OnLevelComplete += () =>
         {
             levelCompletePopup.gameObject.SetActive(true);
         };
 
-        EventChannel.Instance.OnChangeLevel += () =>
+        InGameManager.Instance.eventChannel.OnChangeLevel += () =>
         {
             gameOverPopup.gameObject.SetActive(false);
             levelCompletePopup.gameObject.SetActive(false);
             settingsPopup.gameObject.SetActive(false);
         };
-        EventChannel.Instance.OnBackHome += () =>
+        InGameManager.Instance.eventChannel.OnBackHome += () =>
         {
             gameOverPopup.gameObject.SetActive(false);
             levelCompletePopup.gameObject.SetActive(false);
@@ -80,7 +76,7 @@ public class GameplayPage : MonoBehaviour
         levelCompletePopup.gameObject.SetActive(false);
         settingsPopup.gameObject.SetActive(false);
 
-        yield break;
+        gameObject.SetActive(false);
     }
 
     public Vector2 GetMoveButtonSignal()

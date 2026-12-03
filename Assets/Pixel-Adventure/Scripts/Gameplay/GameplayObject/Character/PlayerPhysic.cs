@@ -56,7 +56,7 @@ public class PlayerPhysic : MonoBehaviour
         playerRB.position = Vector2.zero;
         playerRB.rotation = 0;
 
-        EventChannel.Instance.OnPlayerDisabled?.Invoke();
+        InGameManager.Instance.eventChannel.OnPlayerDisabled?.Invoke();
     }
 
     public void Reset()

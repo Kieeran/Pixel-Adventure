@@ -16,7 +16,7 @@ public class LevelCell : MonoBehaviour
         levelCellButton.onClick.AddListener(() =>
         {
             InGameManager.Instance.currentLevelId = levelId;
-            EventChannel.Instance.OnStartGameplay?.Invoke();
+            InGameManager.Instance.eventChannel.OnStartGameplay?.Invoke();
         });
     }
 

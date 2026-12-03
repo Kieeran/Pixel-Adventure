@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FanGroupSequencer : MonoBehaviour
+public class FanGroupSequencer : MonoBehaviour, IEventRegistrable
 {
     [SerializeField] float activeDuration = 2f;
     [SerializeField] float gapDuration = 0.5f;
@@ -11,7 +11,7 @@ public class FanGroupSequencer : MonoBehaviour
     List<string> groupIds;
     Coroutine sequenceRoutine;
 
-    public void Init()
+    public void RegisterEvents()
     {
         LevelManager.Instance.CurrentLevelLoaded += OnCurrentLevelLoaded;
     }

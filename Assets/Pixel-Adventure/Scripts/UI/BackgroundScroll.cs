@@ -10,13 +10,13 @@ public class BackgroundScroll : MonoBehaviour
     RectTransform backGround2;
     float bgHeight;
 
-    public void SetBackgroundSprite(Sprite sprite)
+    void SetBackgroundSprite(Sprite sprite)
     {
         backGround1.GetComponent<Image>().sprite = sprite;
         backGround2.GetComponent<Image>().sprite = sprite;
     }
 
-    void Awake()
+    void Start()
     {
         if (transform.childCount < 2) return;
 
@@ -29,6 +29,8 @@ public class BackgroundScroll : MonoBehaviour
             backGround1.anchoredPosition.x,
             backGround1.anchoredPosition.y + bgHeight
         );
+
+        SetBackgroundSprite(UIManager.Instance.GetRandomBackGroundSprite());
     }
 
     void Update()

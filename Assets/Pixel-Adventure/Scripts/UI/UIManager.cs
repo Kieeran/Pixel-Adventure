@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,13 +15,11 @@ public class UIManager : MonoBehaviour
     }
 
     public MainCanvas mainCanvas;
-    public List<Sprite> backGroundSprites;
+    [SerializeField] List<Sprite> backGroundSprites;
 
-    public IEnumerator Init(MainCanvas mainCanvas)
+    public Sprite GetRandomBackGroundSprite()
     {
-        this.mainCanvas = mainCanvas;
-        this.mainCanvas.Init();
-
-        yield break;
+        int randomIndex = Random.Range(0, backGroundSprites.Count - 1);
+        return backGroundSprites[randomIndex];
     }
 }

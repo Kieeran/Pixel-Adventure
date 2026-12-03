@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,7 +17,7 @@ public class InputManager : MonoBehaviour
 
     public Vector2 GetMoveValue() { return move; }
 
-    bool isInit = false;
+    bool isEnable = false;
 
     void Awake()
     {
@@ -30,8 +29,26 @@ public class InputManager : MonoBehaviour
         Instance = this;
     }
 
+    void Start()
+    {
+        Init();
+
+        InGameManager.Instance.eventChannel.OnStartGameplay += () =>
+        {
+            gameObject.SetActive(true);
+        };
+        InGameManager.Instance.eventChannel.OnBackHome += () =>
+        {
+            gameObject.SetActive(false);
+        };
+
+        gameObject.SetActive(false);
+    }
+
     public void OnEnable()
     {
+        isEnable = true;
+
         moveAction.Enable();
         jumpAction.Enable();
 
@@ -42,6 +59,8 @@ public class InputManager : MonoBehaviour
 
     public void OnDisable()
     {
+        isEnable = false;
+
         moveAction.Disable();
         jumpAction.Disable();
 
@@ -50,13 +69,13 @@ public class InputManager : MonoBehaviour
         exitPopupAction.Disable();
     }
 
-    public IEnumerator Init()
+    void Init()
     {
         if (PlatformUtil.Current == PlatformType.Mobile)
         {
             UIManager.Instance.mainCanvas.gameplayPage.OnJumpButtonPressed += () =>
             {
-                OnJump?.Invoke();
+                if (isEnable) OnJump?.Invoke();
             };
         }
         else
@@ -68,25 +87,24 @@ public class InputManager : MonoBehaviour
 
             resetLevelAction.started += ctx =>
             {
-                EventChannel.Instance.OnChangeLevel?.Invoke();
+                InGameManager.Instance.eventChannel.OnChangeLevel?.Invoke();
             };
             continueAction.started += ctx =>
             {
-                EventChannel.Instance.OnContinue?.Invoke();
+                InGameManager.Instance.eventChannel.OnContinue?.Invoke();
             };
             exitPopupAction.started += ctx =>
             {
-                EventChannel.Instance.OnExitPopup?.Invoke();
+                InGameManager.Instance.eventChannel.OnExitPopup?.Invoke();
             };
         }
 
-        isInit = true;
-        yield break;
+        isEnable = true;
     }
 
     void Update()
     {
-        if (!isInit) return;
+        if (!isEnable) return;
 
         if (PlatformUtil.Current == PlatformType.Mobile)
         {

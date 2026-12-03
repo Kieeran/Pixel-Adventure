@@ -11,12 +11,12 @@ public class GameOverPopup : MonoBehaviour
     {
         retryButton.onClick.AddListener(() =>
         {
-            EventChannel.Instance.OnChangeLevel?.Invoke();
+            InGameManager.Instance.eventChannel.OnChangeLevel?.Invoke();
         });
 
         homeButton.onClick.AddListener(() =>
         {
-            EventChannel.Instance.OnBackHome?.Invoke();
+            InGameManager.Instance.eventChannel.OnBackHome?.Invoke();
         });
 
         if (PlatformUtil.Current == PlatformType.Mobile)

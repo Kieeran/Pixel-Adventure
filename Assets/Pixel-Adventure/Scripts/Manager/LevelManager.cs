@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class LevelManager : MonoBehaviour
+public class LevelManager : MonoBehaviour, IInit
 {
     public int currentLevelID;
     public Level currentLevel;
@@ -40,7 +40,7 @@ public class LevelManager : MonoBehaviour
         Init();
     }
 
-    public IEnumerator SetupLevels()
+    public IEnumerator Prepare()
     {
         bool done = false;
 
@@ -96,8 +96,8 @@ public class LevelManager : MonoBehaviour
 
     void Init()
     {
-        EventChannel.Instance.OnStartGameplay += StartGameplay;
-        EventChannel.Instance.OnBackHome += ExitGameplay;
+        InGameManager.Instance.eventChannel.OnStartGameplay += StartGameplay;
+        InGameManager.Instance.eventChannel.OnBackHome += ExitGameplay;
     }
 
     void StartGameplay()
@@ -141,7 +141,7 @@ public class LevelManager : MonoBehaviour
         if (currentLevelId >= preFabLevels.Count) return;
 
         InGameManager.Instance.currentLevelId = currentLevelId;
-        EventChannel.Instance.OnChangeLevel?.Invoke();
+        InGameManager.Instance.eventChannel.OnChangeLevel?.Invoke();
     }
 
     public void GoToPreviousLevel()
@@ -150,12 +150,12 @@ public class LevelManager : MonoBehaviour
         if (currentLevelId < 0) return;
 
         InGameManager.Instance.currentLevelId = currentLevelId;
-        EventChannel.Instance.OnChangeLevel?.Invoke();
+        InGameManager.Instance.eventChannel.OnChangeLevel?.Invoke();
     }
 
     public void RestartLevel()
     {
-        EventChannel.Instance.OnChangeLevel?.Invoke();
+        InGameManager.Instance.eventChannel.OnChangeLevel?.Invoke();
     }
 
     public List<Level> GetLevelInRange(int from, int to)

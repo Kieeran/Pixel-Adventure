@@ -21,7 +21,7 @@ public class SettingsPopup : MonoBehaviour
         {
             case PlatformType.Web:
             case PlatformType.Desktop:
-                EventChannel.Instance.OnExitPopup += () =>
+                InGameManager.Instance.eventChannel.OnExitPopup += () =>
                 {
                     gameObject.SetActive(false);
                 };
@@ -43,7 +43,7 @@ public class SettingsPopup : MonoBehaviour
 
         homeButton.onClick.AddListener(() =>
         {
-            EventChannel.Instance.OnBackHome?.Invoke();
+            InGameManager.Instance.eventChannel.OnBackHome?.Invoke();
         });
 
         exitPopupButton.onClick.AddListener(() =>

@@ -3,18 +3,7 @@ using UnityEngine;
 
 public class EventChannel : MonoBehaviour
 {
-    public static EventChannel Instance { get; private set; }
-
-    void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-    }
-
+    public Action OnInitCompleted;
     public Action<Box> OnBoxBroken;
     public Action<Box> OnBoxHit;
     public Action OnPlayerDisabled;
