@@ -3,37 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum PlatformType { Web, Desktop, Mobile }
-
-public static class PlatformUtil
-{
-    public static PlatformType Current
-    {
-        get
-        {
-#if UNITY_WEBGL
-            return PlatformType.Web;
-#elif UNITY_ANDROID
-            return PlatformType.Mobile;
-#else
-            return PlatformType.Desktop;   // Windows (và Editor)
-#endif
-        }
-    }
-}
-
-public interface IEventRegistrable
-{
-    void RegisterEvents();
-}
-
-public interface IInit
-{
-    // Prepare chỉ chuẩn bị trạng thái của chính mình.
-    // Không phát event, không gọi manager khác.
-    IEnumerator Prepare();
-}
-
 public class InGameManager : MonoBehaviour
 {
     public static InGameManager Instance { get; private set; }
