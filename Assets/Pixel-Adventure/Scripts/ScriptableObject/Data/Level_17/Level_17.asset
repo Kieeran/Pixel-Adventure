@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelID: 17
   placedObjectDatas: []
-  playerStartPosition: {x: -10.5, y: -1.8, z: 0}
-  isUnlocked: 0
+  playerStartPosition: {x: -10.5, y: 2.5, z: 0}
+  isUnlocked: 1
   totalRewards: 0
