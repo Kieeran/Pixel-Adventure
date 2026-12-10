@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class LevelManager : MonoBehaviour, IInit
+public class LevelManager : MonoBehaviour, ICustomInit
 {
     public int currentLevelID;
     public Level currentLevel;

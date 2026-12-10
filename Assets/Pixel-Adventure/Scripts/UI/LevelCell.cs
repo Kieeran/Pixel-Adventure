@@ -33,6 +33,7 @@ public class LevelCell : MonoBehaviour
         levelCellCurrentImage.gameObject.SetActive(false);
         levelCellLocked.gameObject.SetActive(true);
         levelNameText.gameObject.SetActive(false);
+        levelCellButton.enabled = false;
     }
 
     public void SetLevelName(string name)

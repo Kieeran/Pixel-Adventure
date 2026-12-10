@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LevelsScreen : MonoBehaviour
+public class LevelsScreen : MonoBehaviour, ICustomInit
 {
     readonly int levelCellPerGrid = 10;
     [SerializeField] Transform levelCellContainer;
@@ -17,77 +17,68 @@ public class LevelsScreen : MonoBehaviour
     int totalLevelsAmount = 0;
     int currentPageNumber = 0;
 
-    void Start()
+    public void PostInit()
     {
+        totalLevelsAmount = LevelManager.Instance.GetTotalLevelsAmount();
+        int pageDotAmount = totalLevelsAmount / levelCellPerGrid;
+
+        // Khởi tạo số pageDot ứng với số trang
+        for (int i = 0; i <= pageDotAmount; i++)
+        {
+            Transform pageDot = Instantiate(pageDotPrefab, pageDotsContainer);
+            pageDot.gameObject.SetActive(true);
+        }
+
         pageArrowLeft.onClick.AddListener(() =>
         {
-            // int pageNumber = currentPageNumber--;
-            // if (pageNumber <= 0)
-            // {
-            //     pageArrowLeft.gameObject.SetActive(false);
-            // }
+            currentPageNumber--;
 
-            // if (!pageArrowRight.gameObject.activeSelf)
-            // {
-            //     pageArrowRight.gameObject.SetActive(true);
-            // }
+            if (!pageArrowRight.gameObject.activeSelf)
+            {
+                pageArrowRight.gameObject.SetActive(true);
+            }
 
-            // // Chổ này chuyển page thì cần render lại
+            Render();
         });
         pageArrowRight.onClick.AddListener(() =>
         {
-            // int pageNumber = currentPageNumber++;
-            // if (pageNumber >= totalLevelsAmount / levelCellPerGrid)     // Race condition
-            // {
-            //     pageArrowRight.gameObject.SetActive(false);
-            // }
+            currentPageNumber++;
 
-            // if (!pageArrowLeft.gameObject.activeSelf)
-            // {
-            //     pageArrowLeft.gameObject.SetActive(true);
-            // }
+            if (!pageArrowLeft.gameObject.activeSelf)
+            {
+                pageArrowLeft.gameObject.SetActive(true);
+            }
 
-            // // Chổ này chuyển page thì cần render lại
+            Render();
         });
     }
 
     void OnEnable()
     {
-        totalLevelsAmount = LevelManager.Instance.GetTotalLevelsAmount();
         currentPageNumber = InGameManager.Instance.furthestLevelId / levelCellPerGrid;
-
-        int pageDotAmount = totalLevelsAmount / levelCellPerGrid;
-        for (int i = 0; i <= pageDotAmount; i++)
-        {
-            Transform pageDot = Instantiate(pageDotPrefab, pageDotsContainer);
-            pageDot.gameObject.SetActive(true);
-
-            if (i == currentPageNumber)
-            {
-                pageDot.GetChild(0).gameObject.SetActive(true);
-            }
-        }
-
         Render();
     }
 
-    void OnDisable()
+    void Render()
     {
+        // Reset pageDots
+        foreach (Transform tf in pageDotsContainer.transform)
+        {
+            if (tf.gameObject.activeSelf)
+                tf.GetChild(0).gameObject.SetActive(false);
+        }
+
+        // Bật pageDot ứng với trang hiện tại
+        if (currentPageNumber < 0 || currentPageNumber >= pageDotsContainer.childCount + 1) return;
+        pageDotsContainer.GetChild(currentPageNumber + 1).GetChild(0).gameObject.SetActive(true);
+
+        // Clear all level cells
         foreach (Transform tf in levelCellContainer.transform)
         {
             if (!tf.gameObject.activeSelf) continue;
             Destroy(tf.gameObject);
         }
 
-        foreach (Transform tf in pageDotsContainer.transform)
-        {
-            if (!tf.gameObject.activeSelf) continue;
-            Destroy(tf.gameObject);
-        }
-    }
-
-    void Render()
-    {
         List<Level> levels = LevelManager.Instance.GetLevelInRange(
             currentPageNumber * levelCellPerGrid,
             (currentPageNumber + 1) * levelCellPerGrid - 1
@@ -115,6 +106,16 @@ public class LevelsScreen : MonoBehaviour
             {
                 levelCell.SetLevelCellLocked();
             }
+        }
+
+        if (currentPageNumber <= 0)
+        {
+            pageArrowLeft.gameObject.SetActive(false);
+        }
+
+        else if (currentPageNumber >= totalLevelsAmount / levelCellPerGrid)
+        {
+            pageArrowRight.gameObject.SetActive(false);
         }
     }
 }

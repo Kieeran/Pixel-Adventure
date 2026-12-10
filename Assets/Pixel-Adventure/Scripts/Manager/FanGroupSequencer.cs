@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FanGroupSequencer : MonoBehaviour, IEventRegistrable
+public class FanGroupSequencer : MonoBehaviour, ICustomInit
 {
     [SerializeField] float activeDuration = 2f;
     [SerializeField] float gapDuration = 0.5f;

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class PoolManager : MonoBehaviour, IInit
+public class PoolManager : MonoBehaviour, ICustomInit
 {
     public static PoolManager Instance { get; private set; }
     Dictionary<string, Queue<PlacedObject>> pools = new();

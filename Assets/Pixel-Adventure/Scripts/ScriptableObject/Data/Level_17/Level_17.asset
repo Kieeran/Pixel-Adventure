@@ -15,5 +15,5 @@ MonoBehaviour:
   levelID: 17
   placedObjectDatas: []
   playerStartPosition: {x: -10.5, y: 2.5, z: 0}
-  isUnlocked: 1
+  isUnlocked: 0
   totalRewards: 0

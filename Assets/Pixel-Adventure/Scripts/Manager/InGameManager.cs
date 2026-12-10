@@ -20,8 +20,17 @@ public class InGameManager : MonoBehaviour
     [Space(10)]
     public GameData gameData;
 
+    /// <summary>
+    /// Id của level xa nhất mà player có thể chơi tới (level này vẫn chưa được unlocked), bắt đầu bằng 0
+    /// </summary>
     public int furthestLevelId;
+
+    /// <summary>
+    /// Id của level hiện tại mà player đang đứng (có thể có trường hợp currentLevelId = furthestLevelId), bắt đầu bằng 0
+    /// </summary>
     public int currentLevelId;
+
+    List<ICustomInit> listeners = new();
 
     private CharacterSkin currentCharacterSkinId;
     public AnimatorOverrideController GetCurrentCharacterSkin()
@@ -49,9 +58,15 @@ public class InGameManager : MonoBehaviour
 
         SetCameraProperties();
         SpawnManagers();
+
+        listeners.Clear();
+        listeners.AddRange(FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None).OfType<ICustomInit>());
+
         RegisterAllEvents();
 
         yield return RunInit();
+
+        RunPostInit();
 
         eventChannel.OnInitCompleted?.Invoke();
         yield break;
@@ -84,28 +99,28 @@ public class InGameManager : MonoBehaviour
 
     void RegisterAllEvents()
     {
-        List<IEventRegistrable> listeners = new();
-        listeners.AddRange(FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IEventRegistrable>());
-
-        foreach (IEventRegistrable listener in listeners)
+        foreach (ICustomInit listener in listeners)
             listener.RegisterEvents();
     }
 
     IEnumerator RunInit()
     {
-        List<IInit> tasks = new();
-        tasks.AddRange(FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IInit>());
-        int remaining = tasks.Count;
-
-        foreach (IInit task in tasks)
+        int remaining = listeners.Count;
+        foreach (ICustomInit task in listeners)
             StartCoroutine(RunOne(task, () => remaining--));
 
         yield return new WaitUntil(() => remaining == 0);
     }
 
-    IEnumerator RunOne(IInit task, System.Action onDone)
+    IEnumerator RunOne(ICustomInit task, System.Action onDone)
     {
         yield return task.Prepare();
         onDone?.Invoke();
+    }
+
+    void RunPostInit()
+    {
+        foreach (ICustomInit listener in listeners)
+            listener.PostInit();
     }
 }
