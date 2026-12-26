@@ -6,4 +6,5 @@ public class GameData : ScriptableObject
 {
     public int currentLevelId;
     public int furthestLevelId;
+    public CharacterSkin currentCharacterSkin;
 }

@@ -38,6 +38,7 @@ public class InGameManager : MonoBehaviour
         return characterSkinDatabase.AnimatorsBySkin[currentCharacterSkinId];
     }
     public void SetCurrentCharacterSkinId(CharacterSkin currentCharacterSkinId) { this.currentCharacterSkinId = currentCharacterSkinId; }
+    public CharacterSkin GetCurrentCharacterSkinId() { return currentCharacterSkinId; }
 
     private void Awake()
     {
@@ -48,13 +49,25 @@ public class InGameManager : MonoBehaviour
         }
         Instance = this;
 
+        // Work on a runtime copy: in the Editor, writing straight to the asset dirties GameData.asset
+        // (git diffs, and a "fresh run" test keeps old data). The copy dies on quit, exactly like a build.
+        if (gameData != null)
+        {
+            gameData = Instantiate(gameData);
+            gameData.name = "GameData (Runtime)";
+        }
+
         StartCoroutine(Init());
     }
 
     IEnumerator Init()
     {
+        // Read the save before copying into the runtime fields. No save = keep the SO's defaults.
+        SaveSystem.Load(gameData);
+
         currentLevelId = gameData.currentLevelId;
         furthestLevelId = gameData.furthestLevelId;
+        currentCharacterSkinId = gameData.currentCharacterSkin;
 
         SetCameraProperties();
         SpawnManagers();
@@ -123,4 +136,31 @@ public class InGameManager : MonoBehaviour
         foreach (ICustomInit listener in listeners)
             listener.PostInit();
     }
+
+    void OnApplicationQuit()
+    {
+        if (Instance != this) return;
+        SaveProgress();
+    }
+
+    /// <summary>Copies the runtime state back into GameData, then writes it to PlayerPrefs.</summary>
+    public void SaveProgress()
+    {
+        if (gameData == null) return;
+
+        gameData.currentLevelId = currentLevelId;
+        gameData.furthestLevelId = furthestLevelId;
+        gameData.currentCharacterSkin = currentCharacterSkinId;
+
+        SaveSystem.Save(gameData);
+    }
+
+#if UNITY_EDITOR
+    [ContextMenu("Clear Save")]
+    void ClearSave()
+    {
+        SaveSystem.Clear();
+        Debug.Log("[SaveSystem] Save cleared");
+    }
+#endif
 }

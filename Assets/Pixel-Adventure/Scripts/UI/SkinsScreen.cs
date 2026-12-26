@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-public class SkinsScreen : MonoBehaviour
+public class SkinsScreen : MonoBehaviour, ICustomInit
 {
     public SkinSlot[] skinSlots;
     public CharacterSkin currentSkinId;
@@ -14,6 +14,21 @@ public class SkinsScreen : MonoBehaviour
         {
             var captured = slot;
             slot.skinSlotButton.onClick.AddListener(() => SelectSkin(captured));
+        }
+    }
+
+    public void PostInit()
+    {
+        // Reselect the skin stored in the save file.
+        CharacterSkin savedSkinId = InGameManager.Instance.GetCurrentCharacterSkinId();
+
+        foreach (var slot in skinSlots)
+        {
+            if (slot.skinId == savedSkinId)
+            {
+                SelectSkin(slot);
+                return;
+            }
         }
     }
 

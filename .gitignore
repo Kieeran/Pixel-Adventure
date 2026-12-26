@@ -74,3 +74,6 @@ crashlytics-build.properties
 .$diagram.drawio.bkp
 
 /.utmp/
+# Addressables generated stripping whitelist
+Assets/AddressableAssetsData/link.xml
+Assets/AddressableAssetsData/link.xml.meta

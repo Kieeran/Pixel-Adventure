@@ -53,6 +53,21 @@ public class LevelManager : MonoBehaviour, ICustomInit
         yield return new WaitUntil(() => done == true);
     }
 
+    public void PostInit()
+    {
+        // An old save may point at a level that no longer exists -> clamp to be safe.
+        int lastLevelId = levels.Count > 0 ? levels.Count - 1 : 0;
+        InGameManager.Instance.furthestLevelId = Mathf.Clamp(InGameManager.Instance.furthestLevelId, 0, lastLevelId);
+        InGameManager.Instance.currentLevelId = Mathf.Clamp(InGameManager.Instance.currentLevelId, 0, lastLevelId);
+
+        // furthestLevelId is the single source of truth; isUnlocked is just recomputed at startup.
+        foreach (Level level in levels.Values)
+        {
+            if (level.levelData == null) continue;
+            level.levelData.isUnlocked = level.levelData.levelID < InGameManager.Instance.furthestLevelId;
+        }
+    }
+
     void LoadPrefabsByLabel(string label, Action onComplete)
     {
         Debug.Log("Start to LoadPrefabsByLabel Level");
